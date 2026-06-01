@@ -56,16 +56,23 @@ namespace UserCrud.Leaves
         }
 
         public async Task Update(
-            int id,
-            UpdateLeaveRequestDto input)
+      int id,
+      UpdateLeaveRequestDto input)
         {
+            if (input.EndDate < input.StartDate)
+            {
+                throw new UserFriendlyException(
+                    "End Date cannot be earlier than Start Date");
+            }
+
             var leave = await _repository.GetAsync(id);
 
-            if (leave.Status != "Pending")
-                throw new UserFriendlyException(
-                    "Only Pending requests can be edited");
-
-            ObjectMapper.Map(input, leave);
+            leave.EmployeeName = input.EmployeeName;
+            leave.LeaveType = input.LeaveType;
+            leave.StartDate = input.StartDate;
+            leave.EndDate = input.EndDate;
+            leave.Reason = input.Reason;
+            leave.Status = input.Status;
 
             await _repository.UpdateAsync(leave);
         }

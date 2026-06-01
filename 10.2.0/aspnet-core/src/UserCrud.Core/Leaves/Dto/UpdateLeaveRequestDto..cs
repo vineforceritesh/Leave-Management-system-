@@ -9,18 +9,16 @@ namespace UserCrud.Leaves.Dto
 {
     public class UpdateLeaveRequestDto
     {
-        [Required]
         public string EmployeeName { get; set; }
 
-        [Required]
         public string LeaveType { get; set; }
 
-        [Required]
         public DateTime StartDate { get; set; }
 
-        [Required]
         public DateTime EndDate { get; set; }
 
         public string Reason { get; set; }
+
+        public string Status { get; set; }
     }
 }

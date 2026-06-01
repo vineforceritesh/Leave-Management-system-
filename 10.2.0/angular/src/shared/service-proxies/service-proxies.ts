@@ -142,296 +142,6 @@ export class AccountServiceProxy {
 }
 
 @Injectable()
-export class AssetsDtoServiceModuleServiceProxy {
-    private http: HttpClient;
-    private baseUrl: string;
-    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
-
-    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
-        this.http = http;
-        this.baseUrl = baseUrl ?? "";
-    }
-
-    /**
-     * @return OK
-     */
-    getAll(): Observable<AssetsDto[]> {
-        let url_ = this.baseUrl + "/api/services/app/AssetsDtoServiceModule/GetAll";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "text/plain"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processGetAll(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processGetAll(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<AssetsDto[]>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<AssetsDto[]>;
-        }));
-    }
-
-    protected processGetAll(response: HttpResponseBase): Observable<AssetsDto[]> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            if (Array.isArray(resultData200)) {
-                result200 = [] as any;
-                for (let item of resultData200)
-                    result200.push(AssetsDto.fromJS(item));
-            }
-            else {
-                result200 = <any>null;
-            }
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    /**
-     * @param id (optional) 
-     * @return OK
-     */
-    getById(id: number | undefined): Observable<AssetsDto> {
-        let url_ = this.baseUrl + "/api/services/app/AssetsDtoServiceModule/GetById?";
-        if (id === null)
-            throw new Error("The parameter 'id' cannot be null.");
-        else if (id !== undefined)
-            url_ += "id=" + encodeURIComponent("" + id) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "text/plain"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processGetById(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processGetById(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<AssetsDto>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<AssetsDto>;
-        }));
-    }
-
-    protected processGetById(response: HttpResponseBase): Observable<AssetsDto> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = AssetsDto.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    /**
-     * @param body (optional) 
-     * @return OK
-     */
-    create(body: CreateDto | undefined): Observable<AssetsDto> {
-        let url_ = this.baseUrl + "/api/services/app/AssetsDtoServiceModule/Create";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_ : any = {
-            body: content_,
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Content-Type": "application/json",
-                "Accept": "text/plain"
-            })
-        };
-
-        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processCreate(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processCreate(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<AssetsDto>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<AssetsDto>;
-        }));
-    }
-
-    protected processCreate(response: HttpResponseBase): Observable<AssetsDto> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = AssetsDto.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    /**
-     * @param body (optional) 
-     * @return OK
-     */
-    update(body: UpdateDto | undefined): Observable<AssetsDto> {
-        let url_ = this.baseUrl + "/api/services/app/AssetsDtoServiceModule/Update";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_ : any = {
-            body: content_,
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Content-Type": "application/json",
-                "Accept": "text/plain"
-            })
-        };
-
-        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processUpdate(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processUpdate(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<AssetsDto>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<AssetsDto>;
-        }));
-    }
-
-    protected processUpdate(response: HttpResponseBase): Observable<AssetsDto> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = AssetsDto.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    /**
-     * @param id (optional) 
-     * @return OK
-     */
-    delete(id: number | undefined): Observable<void> {
-        let url_ = this.baseUrl + "/api/services/app/AssetsDtoServiceModule/Delete?";
-        if (id === null)
-            throw new Error("The parameter 'id' cannot be null.");
-        else if (id !== undefined)
-            url_ += "id=" + encodeURIComponent("" + id) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-            })
-        };
-
-        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processDelete(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processDelete(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<void>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<void>;
-        }));
-    }
-
-    protected processDelete(response: HttpResponseBase): Observable<void> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return _observableOf(null as any);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-}
-
-@Injectable()
 export class ConfigurationServiceProxy {
     private http: HttpClient;
     private baseUrl: string;
@@ -2429,78 +2139,6 @@ export interface IApplicationInfoDto {
     features: { [key: string]: boolean; } | undefined;
 }
 
-export enum AssetEnum {
-    _0 = 0,
-    _1 = 1,
-}
-
-export class AssetsDto implements IAssetsDto {
-    id: number;
-    name: string;
-    type: string;
-    serialNumber: string;
-    purchaseDate: moment.Moment;
-    status: AssetEnum;
-    createdDate: moment.Moment;
-
-    constructor(data?: IAssetsDto) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.name = _data["name"];
-            this.type = _data["type"];
-            this.serialNumber = _data["serialNumber"];
-            this.purchaseDate = _data["purchaseDate"] ? moment(_data["purchaseDate"].toString()) : <any>undefined;
-            this.status = _data["status"];
-            this.createdDate = _data["createdDate"] ? moment(_data["createdDate"].toString()) : <any>undefined;
-        }
-    }
-
-    static fromJS(data: any): AssetsDto {
-        data = typeof data === 'object' ? data : {};
-        let result = new AssetsDto();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["name"] = this.name;
-        data["type"] = this.type;
-        data["serialNumber"] = this.serialNumber;
-        data["purchaseDate"] = this.purchaseDate ? this.purchaseDate.toISOString() : <any>undefined;
-        data["status"] = this.status;
-        data["createdDate"] = this.createdDate ? this.createdDate.toISOString() : <any>undefined;
-        return data;
-    }
-
-    clone(): AssetsDto {
-        const json = this.toJSON();
-        let result = new AssetsDto();
-        result.init(json);
-        return result;
-    }
-}
-
-export interface IAssetsDto {
-    id: number;
-    name: string;
-    type: string;
-    serialNumber: string;
-    purchaseDate: moment.Moment;
-    status: AssetEnum;
-    createdDate: moment.Moment;
-}
-
 export class AuthenticateModel implements IAuthenticateModel {
     userNameOrEmailAddress: string;
     password: string;
@@ -2738,69 +2376,6 @@ export class ChangeUserLanguageDto implements IChangeUserLanguageDto {
 
 export interface IChangeUserLanguageDto {
     languageName: string;
-}
-
-export class CreateDto implements ICreateDto {
-    name: string;
-    type: string;
-    serialNumber: string;
-    purchaseDate: moment.Moment;
-    status: AssetEnum;
-    createdDate: moment.Moment;
-
-    constructor(data?: ICreateDto) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.name = _data["name"];
-            this.type = _data["type"];
-            this.serialNumber = _data["serialNumber"];
-            this.purchaseDate = _data["purchaseDate"] ? moment(_data["purchaseDate"].toString()) : <any>undefined;
-            this.status = _data["status"];
-            this.createdDate = _data["createdDate"] ? moment(_data["createdDate"].toString()) : <any>undefined;
-        }
-    }
-
-    static fromJS(data: any): CreateDto {
-        data = typeof data === 'object' ? data : {};
-        let result = new CreateDto();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["name"] = this.name;
-        data["type"] = this.type;
-        data["serialNumber"] = this.serialNumber;
-        data["purchaseDate"] = this.purchaseDate ? this.purchaseDate.format('YYYY-MM-DD') : <any>undefined;
-        data["status"] = this.status;
-        data["createdDate"] = this.createdDate ? this.createdDate.format('YYYY-MM-DD') : <any>undefined;
-        return data;
-    }
-
-    clone(): CreateDto {
-        const json = this.toJSON();
-        let result = new CreateDto();
-        result.init(json);
-        return result;
-    }
-}
-
-export interface ICreateDto {
-    name: string;
-    type: string;
-    serialNumber: string;
-    purchaseDate: moment.Moment;
-    status: AssetEnum;
-    createdDate: moment.Moment;
 }
 
 export class CreateLeaveRequestDto implements ICreateLeaveRequestDto {
@@ -4267,79 +3842,13 @@ export interface ITenantLoginInfoDto {
     name: string | undefined;
 }
 
-export class UpdateDto implements IUpdateDto {
-    id: number;
-    name: string;
-    type: string;
-    serialNumber: string;
-    purchaseDate: moment.Moment;
-    status: AssetEnum;
-    createdDate: moment.Moment;
-
-    constructor(data?: IUpdateDto) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.name = _data["name"];
-            this.type = _data["type"];
-            this.serialNumber = _data["serialNumber"];
-            this.purchaseDate = _data["purchaseDate"] ? moment(_data["purchaseDate"].toString()) : <any>undefined;
-            this.status = _data["status"];
-            this.createdDate = _data["createdDate"] ? moment(_data["createdDate"].toString()) : <any>undefined;
-        }
-    }
-
-    static fromJS(data: any): UpdateDto {
-        data = typeof data === 'object' ? data : {};
-        let result = new UpdateDto();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["name"] = this.name;
-        data["type"] = this.type;
-        data["serialNumber"] = this.serialNumber;
-        data["purchaseDate"] = this.purchaseDate ? this.purchaseDate.format('YYYY-MM-DD') : <any>undefined;
-        data["status"] = this.status;
-        data["createdDate"] = this.createdDate ? this.createdDate.format('YYYY-MM-DD') : <any>undefined;
-        return data;
-    }
-
-    clone(): UpdateDto {
-        const json = this.toJSON();
-        let result = new UpdateDto();
-        result.init(json);
-        return result;
-    }
-}
-
-export interface IUpdateDto {
-    id: number;
-    name: string;
-    type: string;
-    serialNumber: string;
-    purchaseDate: moment.Moment;
-    status: AssetEnum;
-    createdDate: moment.Moment;
-}
-
 export class UpdateLeaveRequestDto implements IUpdateLeaveRequestDto {
-    employeeName: string;
-    leaveType: string;
+    employeeName: string | undefined;
+    leaveType: string | undefined;
     startDate: moment.Moment;
     endDate: moment.Moment;
     reason: string | undefined;
+    status: string | undefined;
 
     constructor(data?: IUpdateLeaveRequestDto) {
         if (data) {
@@ -4357,6 +3866,7 @@ export class UpdateLeaveRequestDto implements IUpdateLeaveRequestDto {
             this.startDate = _data["startDate"] ? moment(_data["startDate"].toString()) : <any>undefined;
             this.endDate = _data["endDate"] ? moment(_data["endDate"].toString()) : <any>undefined;
             this.reason = _data["reason"];
+            this.status = _data["status"];
         }
     }
 
@@ -4374,6 +3884,7 @@ export class UpdateLeaveRequestDto implements IUpdateLeaveRequestDto {
         data["startDate"] = this.startDate ? this.startDate.toISOString() : <any>undefined;
         data["endDate"] = this.endDate ? this.endDate.toISOString() : <any>undefined;
         data["reason"] = this.reason;
+        data["status"] = this.status;
         return data;
     }
 
@@ -4386,11 +3897,12 @@ export class UpdateLeaveRequestDto implements IUpdateLeaveRequestDto {
 }
 
 export interface IUpdateLeaveRequestDto {
-    employeeName: string;
-    leaveType: string;
+    employeeName: string | undefined;
+    leaveType: string | undefined;
     startDate: moment.Moment;
     endDate: moment.Moment;
     reason: string | undefined;
+    status: string | undefined;
 }
 
 export class UpdateStatusDto implements IUpdateStatusDto {

@@ -70,63 +70,68 @@ export class EditLeaveComponent
     });
   }
 
-  save(): void {
+ save(): void {
 
-    if (!this.leave.employeeName?.trim()) {
-
-      this.notify.warn('Employee Name is required');
-
-      return;
-    }
-
-    if (
-      this.leave.startDate &&
-      this.leave.endDate &&
-      this.leave.endDate.isBefore(this.leave.startDate)
-    ) {
-
-      this.notify.error(
-        'End Date cannot be earlier than Start Date'
-      );
-
-      return;
-    }
-
-    this.saving = true;
-
-    const input = new UpdateLeaveRequestDto();
-
-    input.employeeName = this.leave.employeeName;
-   
-    input.startDate = this.leave.startDate;
-    input.endDate = this.leave.endDate;
-    input.reason = this.leave.reason;
-
-    this._leaveService
-      .update(this.id, input)
-      .subscribe(
-        () => {
-
-          this.notify.info(
-            this.l('SavedSuccessfully')
-          );
-
-          this.bsModalRef.hide();
-
-          this.onSave.emit();
-
-        },
-        error => {
-
-          this.notify.error(
-            error?.error?.error?.message ||
-            'Something went wrong'
-          );
-
-          this.saving = false;
-
-          this.cd.detectChanges();
-        }
-      );
+  if (!this.leave.employeeName?.trim()) {
+    this.notify.warn('Employee Name is required');
+    return;
   }
+
+  if (
+    this.leave.startDate &&
+    this.leave.endDate &&
+    this.leave.endDate.isBefore &&
+    this.leave.endDate.isBefore(this.leave.startDate)
+  ) {
+    this.notify.error(
+      'End Date cannot be earlier than Start Date'
+    );
+    return;
+  }
+
+  this.saving = true;
+
+  const input = new UpdateLeaveRequestDto();
+
+  input.employeeName = this.leave.employeeName;
+  input.leaveType = this.leave.leaveType;
+  input.startDate = this.leave.startDate;
+  input.endDate = this.leave.endDate;
+  input.reason = this.leave.reason;
+  input.status = this.leave.status;
+
+  console.log('Leave ID:', this.id);
+  console.log('Update Input:', input);
+
+  this._leaveService
+    .update(this.id, input)
+    .subscribe(
+      () => {
+
+        this.notify.info(
+          this.l('SavedSuccessfully')
+        );
+
+        this.bsModalRef.hide();
+
+        this.onSave.emit();
+
+        this.saving = false;
+      },
+      (error) => {
+
+        console.error('FULL ERROR:', error);
+
+        this.notify.error(
+          error?.error?.error?.message ||
+          error?.error?.message ||
+          'Something went wrong'
+        );
+
+        this.saving = false;
+
+        this.cd.detectChanges();
+      }
+    );
+}
 }
