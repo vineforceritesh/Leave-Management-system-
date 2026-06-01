@@ -1,0 +1,82 @@
+<form #leaveForm="ngForm" (ngSubmit)="save()">
+
+  <abp-modal-header
+    [title]="'Create Leave Request'"
+    (onCloseClick)="bsModalRef.hide()">
+  </abp-modal-header>
+
+  <div class="modal-body">
+
+    <div class="form-group">
+
+      <label>Employee Name</label>
+
+      <input
+        class="form-control"
+        [(ngModel)]="leave.employeeName"
+        name="employeeName"
+        required />
+
+    </div>
+
+    <div class="form-group">
+
+      <label>Leave Type</label>
+
+      <select
+        class="form-control"
+        [(ngModel)]="leave.leaveType"
+        name="leaveType">
+
+        <option *ngFor="let type of leaveTypes">
+          {{type}}
+        </option>
+
+      </select>
+
+    </div>
+
+    <div class="form-group">
+
+      <label>Start Date</label>
+
+      <input
+        type="date"
+        class="form-control"
+        [(ngModel)]="leave.startDate"
+        name="startDate" />
+
+    </div>
+
+    <div class="form-group">
+
+      <label>End Date</label>
+
+      <input
+        type="date"
+        class="form-control"
+        [(ngModel)]="leave.endDate"
+        name="endDate" />
+
+    </div>
+
+    <div class="form-group">
+
+      <label>Reason</label>
+
+      <textarea
+        rows="3"
+        class="form-control"
+        [(ngModel)]="leave.reason"
+        name="reason">
+      </textarea>
+
+    </div>
+
+  </div>
+
+  <abp-modal-footer
+    [saveDisabled]="saving">
+  </abp-modal-footer>
+
+</form>
