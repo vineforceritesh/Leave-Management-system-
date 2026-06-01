@@ -2,8 +2,9 @@ import {
   Component,
   Injector,
   OnInit,
+  EventEmitter,
   Output,
-  EventEmitter
+  ChangeDetectorRef
 } from '@angular/core';
 
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -19,74 +20,113 @@ import {
 } from '../../../shared/service-proxies/service-proxies';
 
 import { AbpModalHeaderComponent } from '../../../shared/components/modal/abp-modal-header.component';
+import { AbpValidationSummaryComponent } from '../../../shared/components/validation/abp-validation.summary.component';
 import { AbpModalFooterComponent } from '../../../shared/components/modal/abp-modal-footer.component';
+import { LocalizePipe } from '../../../shared/pipes/localize.pipe';
 
 @Component({
   selector: 'app-edit-leave',
-  
+  templateUrl: './edit-leave.component.html',
+  styleUrls: ['./edit-leave.component.css'],
+  standalone: true,
   imports: [
     CommonModule,
     FormsModule,
     AbpModalHeaderComponent,
-    AbpModalFooterComponent
-  ],
-  templateUrl: './edit-leave.component.html'
+    AbpValidationSummaryComponent,
+    AbpModalFooterComponent,
+    LocalizePipe
+  ]
 })
 export class EditLeaveComponent
-extends AppComponentBase
-implements OnInit {
-
-  id!: number;
+  extends AppComponentBase
+  implements OnInit {
 
   @Output() onSave = new EventEmitter<any>();
 
-  leave = new LeaveRequestDto();
+  saving = false;
 
-  leaveTypes = [
-    'Annual Leave',
-    'Sick Leave',
-    'Casual Leave'
-  ];
+  id!: number;
+
+  leave: LeaveRequestDto = new LeaveRequestDto();
 
   constructor(
     injector: Injector,
     private _leaveService: LeaveServiceProxy,
-    public bsModalRef: BsModalRef
+    public bsModalRef: BsModalRef,
+    private cd: ChangeDetectorRef
   ) {
     super(injector);
   }
 
   ngOnInit(): void {
 
-    this._leaveService
-      .get(this.id)
-      .subscribe(result => {
+    this._leaveService.get(this.id).subscribe(result => {
 
-        this.leave = result;
+      this.leave = result;
 
-      });
+      this.cd.detectChanges();
+
+    });
   }
 
   save(): void {
 
-    const dto = new UpdateLeaveRequestDto();
+    if (!this.leave.employeeName?.trim()) {
 
-    dto.employeeName = this.leave.employeeName!;
-    dto.leaveType = this.leave.leaveType!;
-    dto.startDate = this.leave.startDate;
-    dto.endDate = this.leave.endDate;
-    dto.reason = this.leave.reason;
+      this.notify.warn('Employee Name is required');
+
+      return;
+    }
+
+    if (
+      this.leave.startDate &&
+      this.leave.endDate &&
+      this.leave.endDate.isBefore(this.leave.startDate)
+    ) {
+
+      this.notify.error(
+        'End Date cannot be earlier than Start Date'
+      );
+
+      return;
+    }
+
+    this.saving = true;
+
+    const input = new UpdateLeaveRequestDto();
+
+    input.employeeName = this.leave.employeeName;
+   
+    input.startDate = this.leave.startDate;
+    input.endDate = this.leave.endDate;
+    input.reason = this.leave.reason;
 
     this._leaveService
-      .update(this.id, dto)
-      .subscribe(() => {
+      .update(this.id, input)
+      .subscribe(
+        () => {
 
-        this.notify.success('Updated');
+          this.notify.info(
+            this.l('SavedSuccessfully')
+          );
 
-        this.bsModalRef.hide();
+          this.bsModalRef.hide();
 
-        this.onSave.emit();
+          this.onSave.emit();
 
-      });
+        },
+        error => {
+
+          this.notify.error(
+            error?.error?.error?.message ||
+            'Something went wrong'
+          );
+
+          this.saving = false;
+
+          this.cd.detectChanges();
+        }
+      );
   }
 }

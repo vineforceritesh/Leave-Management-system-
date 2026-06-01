@@ -1,114 +1,169 @@
-<div class="container-fluid mt-4">
+<div [@routerTransition]>
 
-  <div class="row mb-3">
+  <!-- ================= HEADER ================= -->
+  <section class="content-header">
+    <div class="container-fluid">
 
-    <div class="col-md-12">
+      <div class="row align-items-center">
 
-      <div class="card shadow">
+        <div class="col-6">
+          <h1>{{ 'Leaves' | localize }}</h1>
+        </div>
 
-        <div class="card-header bg-primary text-white">
+        <div class="col-6 text-right">
 
-          <h4 class="mb-0">
-            Leave Management
-          </h4>
+          <button
+            class="btn bg-blue"
+            (click)="createLeave()">
+
+            <i class="fa fa-plus-square mr-1"></i>
+
+            {{ 'CreateLeave' | localize }}
+
+          </button>
 
         </div>
 
-        <div class="card-body">
+      </div>
 
-          <form>
+    </div>
+  </section>
 
-            <div class="row">
+  <!-- ================= CONTENT ================= -->
+  <section class="content px-2 pb-5">
 
-              <div class="col-md-4 mb-3">
+    <div class="container-fluid">
 
-                <label>Employee Name</label>
+      <div class="card mb-0 table-wrapper">
+
+        <!-- SEARCH -->
+        <div class="card-header">
+
+          <div class="row">
+
+            <div class="col-md-6"></div>
+
+            <div class="col-md-6">
+
+              <div class="input-group">
+
+                <div class="input-group-prepend">
+
+                  <button class="btn bg-blue" (click)="list()">
+                    <i class="fas fa-search"></i>
+                  </button>
+
+                </div>
 
                 <input
                   type="text"
                   class="form-control"
-                  name="employeeName">
-
-              </div>
-
-              <div class="col-md-4 mb-3">
-
-                <label>Leave Type</label>
-
-                <select
-                  class="form-select"
-                  name="leaveType">
-
-                  <option value="">Select</option>
-
-                  <option>Sick Leave</option>
-                  <option>Casual Leave</option>
-                  <option>Annual Leave</option>
-
-                </select>
-
-              </div>
-
-              <div class="col-md-2 mb-3">
-
-                <label>Start Date</label>
-
-                <input
-                  type="date"
-                  class="form-control"
-                  name="startDate">
-
-              </div>
-
-              <div class="col-md-2 mb-3">
-
-                <label>End Date</label>
-
-                <input
-                  type="date"
-                  class="form-control"
-                  name="endDate">
+                  [(ngModel)]="keyword"
+                  [placeholder]="'Search...' | localize"
+                  (keyup.enter)="list()" />
 
               </div>
 
             </div>
 
-            <div class="row">
+          </div>
 
-              <div class="col-md-12 mb-3">
+        </div>
 
-                <label>Reason</label>
+        <!-- TABLE -->
+        <div class="card-body">
 
-                <textarea
-                  rows="3"
-                  class="form-control"
-                  name="reason">
-                </textarea>
+          <div class="table-responsive">
 
-              </div>
+            <p-table
+              class="leave-table"
+              #dataTable
+              [value]="leaves"
+              [lazy]="true"
+              (onLazyLoad)="list($event)"
+              [paginator]="false"
+              [rows]="10">
 
+              <!-- HEADER -->
+              <ng-template pTemplate="header">
+                <tr>
+
+                  <th>Employee</th>
+                  <th>Type</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Status</th>
+                  <th>Reason</th>
+                  <th style="width: 150px;">Actions</th>
+
+                </tr>
+              </ng-template>
+
+              <!-- BODY -->
+              <ng-template pTemplate="body" let-record>
+                <tr>
+
+                  <td>{{ record.employeeName }}</td>
+
+                  <td>{{ record.leaveType }}</td>
+
+                  <td>{{ record.startDate | date:'dd/MM/yyyy' }}</td>
+
+                  <td>{{ record.endDate | date:'dd/MM/yyyy' }}</td>
+
+                  <!-- STATUS -->
+                  <td>
+                    <span class="badge"
+                      [ngClass]="{
+                        'badge-success': record.status === 'Approved',
+                        'badge-warning': record.status === 'Pending',
+                        'badge-danger': record.status === 'Rejected'
+                      }">
+
+                      {{ record.status }}
+
+                    </span>
+                  </td>
+
+                  <td>{{ record.reason }}</td>
+
+                  <!-- ACTIONS -->
+                  <td class="d-flex gap-2">
+
+                    <button
+                      class="btn btn-sm btn-secondary"
+                      (click)="editLeave(record)">
+
+                      Edit
+
+                    </button>
+
+                    <button
+                      class="btn btn-sm btn-danger"
+                      (click)="delete(record)">
+
+                      Delete
+
+                    </button>
+
+                  </td>
+
+                </tr>
+              </ng-template>
+
+            </p-table>
+
+            <!-- NO DATA -->
+            <div class="text-center primeng-no-data" *ngIf="leaves.length === 0">
+              {{ 'NoData' | localize }}
             </div>
 
-            <button
-              class="btn btn-primary me-2"
-              type="button"
-              (click)="save()">
+          </div>
 
-              {{ editingId ? 'Update' : 'Create' }}
+        </div>
 
-            </button>
-
-            <button
-              *ngIf="editingId"
-              class="btn btn-secondary"
-              type="button"
-              (click)="cancelEdit()">
-
-              Cancel
-
-            </button>
-
-          </form>
+        <!-- PAGINATION (optional future use) -->
+        <div class="card-footer bg-white border-top">
 
         </div>
 
@@ -116,107 +171,6 @@
 
     </div>
 
-  </div>
-
-  <div class="card shadow">
-
-    <div class="card-header">
-
-      <h5 class="mb-0">
-        Leave Requests
-      </h5>
-
-    </div>
-
-    <div class="card-body">
-
-      <table class="table table-bordered table-hover">
-
-        <thead class="table-dark">
-
-          <tr>
-            <th>Employee</th>
-            <th>Type</th>
-            <th>Start Date</th>
-            <th>End Date</th>
-            <th>Total Days</th>
-            <th>Status</th>
-            <th width="280">Actions</th>
-          </tr>
-
-        </thead>
-
-        <tbody>
-
-          <tr *ngFor="let item of leaves">
-
-            <td>{{ item.employeeName }}</td>
-
-            <td>{{ item.leaveType }}</td>
-
-            <td>{{ item.startDate | date }}</td>
-
-            <td>{{ item.endDate | date }}</td>
-
-            <td>{{ item.totalDays }}</td>
-
-            <td>
-
-              <span
-                class="badge"
-                [ngClass]="getBadgeClass(item.status)">
-
-                {{ item.status }}
-
-              </span>
-
-            </td>
-
-            <td>
-
-              <button
-                class="btn btn-primary btn-sm me-1"
-                [disabled]="item.status !== 'Pending'"
-                (click)="edit(item)">
-
-                Edit
-
-              </button>
-
-              <button
-                class="btn btn-success btn-sm me-1"
-                (click)="approve(item.id)">
-
-                Approve
-
-              </button>
-
-              <button
-                class="btn btn-warning btn-sm me-1"
-                (click)="reject(item.id)">
-
-                Reject
-
-              </button>
-
-              <button
-                class="btn btn-danger btn-sm"
-                (click)="delete(item.id)">
-
-                Delete
-
-              </button>
-
-            </td>
-
-          </tr>
-
-        </tbody>
-
-      </table>
-
-    </div>
-
-  </div>
+  </section>
 
 </div>

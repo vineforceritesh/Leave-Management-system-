@@ -16,28 +16,27 @@ import { AppRouteGuard } from '../shared/auth/auth-route-guard';
                         loadChildren: () => import('./home/home.module').then((m) => m.HomeModule),
                         canActivate: [AppRouteGuard],
                     },
-                    {
-                        path: 'assests',
-                        loadChildren: () => import('./Assets/assets.module').then((m) => m.AssetsModule),
-                        canActivate: [AppRouteGuard],
-                    },
-                   {
-  path: 'leave-management',
-  loadChildren: () =>
-    import('./leave-management/leave-management.module')
-      .then(m => m.LeaveManagementModule)
-},
+                  
+                   
+
                     {
                         path: 'about',
                         loadChildren: () => import('./about/about.module').then((m) => m.AboutModule),
                         canActivate: [AppRouteGuard],
                     },
+                    
                     {
                         path: 'users',
                         loadChildren: () => import('./users/users.module').then((m) => m.UsersModule),
                         data: { permission: 'Pages.Users' },
                         canActivate: [AppRouteGuard],
                     },
+                    {
+    path: 'leave-management',
+    loadChildren: () =>
+        import('./leave-management/leave-management.module')
+            .then((m) => m.LeaveModule),
+},
                     {
                         path: 'roles',
                         loadChildren: () => import('./roles/roles.module').then((m) => m.RolesModule),

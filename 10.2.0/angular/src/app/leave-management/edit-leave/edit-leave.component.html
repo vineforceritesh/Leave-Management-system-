@@ -6,17 +6,17 @@
 
   <!-- Header -->
   <abp-modal-header
-    [title]="'Edit Leave Request'"
+    [title]="'EditLeave' | localize"
     (onCloseClick)="bsModalRef.hide()">
   </abp-modal-header>
 
   <div class="modal-body">
 
     <!-- Employee Name -->
-    <div class="form-group row">
+    <div class="form-group row required">
 
       <label class="col-md-3 col-form-label">
-        Employee Name
+        {{ 'EmployeeName' | localize }}
       </label>
 
       <div class="col-md-9">
@@ -26,50 +26,45 @@
           class="form-control"
           name="employeeName"
           [(ngModel)]="leave.employeeName"
-          required />
+          required
+          #empModel="ngModel" />
+
+        <abp-validation-summary
+          [control]="empModel">
+        </abp-validation-summary>
 
       </div>
-
     </div>
 
     <!-- Leave Type -->
-    <div class="form-group row">
+    <div class="form-group row required">
 
       <label class="col-md-3 col-form-label">
-        Leave Type
+        {{ 'LeaveType' | localize }}
       </label>
 
       <div class="col-md-9">
 
-        <select
+        <input
+          type="text"
           class="form-control"
           name="leaveType"
           [(ngModel)]="leave.leaveType"
-          required>
+          required
+          #typeModel="ngModel" />
 
-          <option value="">
-            Select Leave Type
-          </option>
-
-          <option
-            *ngFor="let type of leaveTypes"
-            [value]="type">
-
-            {{ type }}
-
-          </option>
-
-        </select>
+        <abp-validation-summary
+          [control]="typeModel">
+        </abp-validation-summary>
 
       </div>
-
     </div>
 
     <!-- Start Date -->
-    <div class="form-group row">
+    <div class="form-group row required">
 
       <label class="col-md-3 col-form-label">
-        Start Date
+        {{ 'StartDate' | localize }}
       </label>
 
       <div class="col-md-9">
@@ -78,19 +73,17 @@
           type="date"
           class="form-control"
           name="startDate"
-          [ngModel]="leave.startDate?.format('YYYY-MM-DD')"
-          (ngModelChange)="leave.startDate = $event"
+          [(ngModel)]="leave.startDate"
           required />
 
       </div>
-
     </div>
 
     <!-- End Date -->
-    <div class="form-group row">
+    <div class="form-group row required">
 
       <label class="col-md-3 col-form-label">
-        End Date
+        {{ 'EndDate' | localize }}
       </label>
 
       <div class="col-md-9">
@@ -99,77 +92,61 @@
           type="date"
           class="form-control"
           name="endDate"
-          [ngModel]="leave.endDate?.format('YYYY-MM-DD')"
-          (ngModelChange)="leave.endDate = $event"
+          [(ngModel)]="leave.endDate"
           required />
 
       </div>
-
     </div>
 
     <!-- Reason -->
     <div class="form-group row">
 
       <label class="col-md-3 col-form-label">
-        Reason
+        {{ 'Reason' | localize }}
       </label>
 
       <div class="col-md-9">
 
         <textarea
-          rows="4"
           class="form-control"
+          rows="3"
           name="reason"
           [(ngModel)]="leave.reason">
         </textarea>
 
       </div>
-
     </div>
 
     <!-- Status -->
-    <div class="form-group row">
+    <div class="form-group row required">
 
       <label class="col-md-3 col-form-label">
-        Status
+        {{ 'Status' | localize }}
       </label>
 
       <div class="col-md-9">
 
-        <input
-          type="text"
+        <select
           class="form-control"
-          [value]="leave.status"
-          readonly />
+          name="status"
+          [(ngModel)]="leave.status"
+          required>
+
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+
+        </select>
 
       </div>
-
-    </div>
-
-    <!-- Total Days -->
-    <div class="form-group row">
-
-      <label class="col-md-3 col-form-label">
-        Total Days
-      </label>
-
-      <div class="col-md-9">
-
-        <input
-          type="number"
-          class="form-control"
-          [value]="leave.totalDays"
-          readonly />
-
-      </div>
-
     </div>
 
   </div>
 
   <!-- Footer -->
   <abp-modal-footer
-    [saveDisabled]="!editLeaveForm.form.valid"
+    [cancelDisabled]="saving"
+    [saveDisabled]="!editLeaveForm.form.valid || saving"
     (onCancelClick)="bsModalRef.hide()">
   </abp-modal-footer>
 

@@ -14,7 +14,7 @@ public class UserCrudDbContext : AbpZeroDbContext<Tenant, Role, User, UserCrudDb
     {
     }
 
-    public DbSet<Assets.Asset> Assets { get; set; }
+  
 
     public DbSet<LeaveRequest> LeaveRequests { get; set; }
 

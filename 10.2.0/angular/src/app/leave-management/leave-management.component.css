@@ -1,0 +1,91 @@
+/* =====================================================
+   LEAVE TABLE – UNIQUE COLUMN STYLE (PrimeNG)
+   ===================================================== */
+
+.leave-table {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.leave-table .p-datatable-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+/* ================= HEADER ================= */
+
+.leave-table thead th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: #343a40;
+  padding: 12px 14px;
+  border-bottom: 2px solid #dee2e6;
+}
+
+/* ================= BODY ================= */
+
+.leave-table tbody td {
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #495057;
+  border-bottom: 1px solid #e9ecef;
+}
+
+/* Column Colors */
+
+.leave-table thead th:nth-child(1),
+.leave-table tbody td:nth-child(1) {
+  background-color: #f0f7ff;
+}
+
+.leave-table thead th:nth-child(2),
+.leave-table tbody td:nth-child(2) {
+  background-color: #fff7e6;
+}
+
+.leave-table thead th:nth-child(3),
+.leave-table tbody td:nth-child(3) {
+  background-color: #f6ffed;
+}
+
+.leave-table thead th:nth-child(4),
+.leave-table tbody td:nth-child(4) {
+  background-color: #fff1f0;
+}
+
+.leave-table thead th:nth-child(5),
+.leave-table tbody td:nth-child(5) {
+  background-color: #f9f0ff;
+}
+
+.leave-table thead th:nth-child(6),
+.leave-table tbody td:nth-child(6) {
+  background-color: #fcffe6;
+}
+
+.leave-table thead th:nth-child(7),
+.leave-table tbody td:nth-child(7) {
+  background-color: #f8f9fa;
+}
+
+/* Hover */
+
+.leave-table tbody tr:hover td {
+  background-color: #e9f3ff !important;
+}
+
+/* Badge */
+
+.badge {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-success { background: #d4edda; color: #155724; }
+.badge-warning { background: #fff3cd; color: #856404; }
+.badge-danger { background: #f8d7da; color: #721c24; }

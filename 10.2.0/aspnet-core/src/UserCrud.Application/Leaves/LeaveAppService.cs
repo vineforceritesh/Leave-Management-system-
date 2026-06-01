@@ -33,7 +33,7 @@ namespace UserCrud.Leaves
             return Task.FromResult(
                 new ListResultDto<LeaveRequestDto>(result)
             );
-        }
+        } 
 
         public async Task<LeaveRequestDto> Get(int id)
         {

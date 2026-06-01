@@ -1,212 +1,183 @@
+import {
+  Component,
+  Injector,
+  ChangeDetectorRef,
+  OnInit
+} from '@angular/core';
 
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { TableModule } from 'primeng/table';
+import { LazyLoadEvent } from 'primeng/api';
 
+import { LocalizePipe } from '../../shared/pipes/localize.pipe';
+import { AppComponentBase } from '../../shared/app-component-base';
 
 import {
-  LeaveServiceProxy,
-  CreateLeaveRequestDto,
-  UpdateLeaveRequestDto,
-  UpdateStatusDto
+  LeaveRequestDto,
+  LeaveServiceProxy
 } from '../../shared/service-proxies/service-proxies';
-import moment from 'moment';
+
+import { CreateLeaveComponent } from './create-leave/create-leave.component';
+import { EditLeaveComponent } from './edit-leave/edit-leave.component';
 
 @Component({
-  selector: 'app-leave-management',
-  templateUrl: './leave-management.component.html'
+  selector: 'app-leave',
+  templateUrl: './leave-management.component.html',
+  styleUrls: ['./leave-management.component.less'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    TableModule,
+    LocalizePipe
+  ]
 })
-export class LeaveManagementComponent implements OnInit {
+export class LeaveComponent
+  extends AppComponentBase
+  implements OnInit {
 
-  leaves: any[] = [];
-form: any;
+  leaves: LeaveRequestDto[] = [];
 
-  editingId: number | null = null;
+  keyword = '';
 
- constructor(
-  private fb: FormBuilder,
-  private leaveService: LeaveServiceProxy
-) {
-  this.form = this.fb.group({
-    employeeName: ['', Validators.required],
-    leaveType: ['', Validators.required],
-    startDate: ['', Validators.required],
-    endDate: ['', Validators.required],
-    reason: ['']
-  });
-}
+  constructor(
+    injector: Injector,
+    private _leaveService: LeaveServiceProxy,
+    private _modalService: BsModalService,
+    private cd: ChangeDetectorRef
+  ) {
+    super(injector);
+  }
 
- ngOnInit(): void {
+  ngOnInit(): void {
+    this.getAllLeaves();
+  }
 
-  this.form = this.fb.group({
-    employeeName: ['', Validators.required],
-    leaveType: ['', Validators.required],
-    startDate: ['', Validators.required],
-    endDate: ['', Validators.required],
-    reason: ['']
-  });
+  list(event?: LazyLoadEvent): void {
+    this.getAllLeaves();
+  }
 
-  this.getAll();
-}
+  getAllLeaves(): void {
 
-  getAll(): void {
-
-    this.leaveService
+    this._leaveService
       .getAll()
       .subscribe(result => {
 
         this.leaves = result.items || [];
 
+        this.cd.detectChanges();
+
       });
   }
 
-  save(): void {
+  createLeave(): void {
 
-    if (this.form.invalid) {
-      return;
-    }
+    const modalRef = this._modalService.show(
+      CreateLeaveComponent,
+      {
+        class: 'modal-lg'
+      }
+    );
 
-    if (this.editingId) {
+    modalRef.content?.onSave.subscribe(() => {
 
-      const dto = new UpdateLeaveRequestDto();
+      this.getAllLeaves();
 
-      dto.employeeName = this.form.value.employeeName!;
-      dto.leaveType = this.form.value.leaveType!;
-      dto.startDate = moment(this.form.value.startDate);
-      dto.endDate = moment(this.form.value.endDate);
-      dto.reason = this.form.value.reason ?? '';
-
-      this.leaveService
-        .update(this.editingId, dto)
-        .subscribe(() => {
-
-          abp.notify.success('Leave Updated Successfully');
-
-          this.cancelEdit();
-
-          this.getAll();
-
-        });
-
-    } else {
-
-      const dto = new CreateLeaveRequestDto();
-
-      dto.employeeName = this.form.value.employeeName!;
-      dto.leaveType = this.form.value.leaveType!;
-      dto.startDate = moment(this.form.value.startDate);
-      dto.endDate = moment(this.form.value.endDate);
-      dto.reason = this.form.value.reason ?? '';
-
-      this.leaveService
-        .create(dto)
-        .subscribe(() => {
-
-          abp.notify.success('Leave Request Created');
-
-          this.form.reset();
-
-          this.getAll();
-
-        });
-    }
-  }
-
-  edit(item: any): void {
-
-    if (item.status !== 'Pending') {
-      return;
-    }
-
-    this.editingId = item.id;
-
-    this.form.patchValue({
-
-      employeeName: item.employeeName,
-
-      leaveType: item.leaveType,
-
-      startDate: item.startDate
-        ? moment(item.startDate).format('YYYY-MM-DD')
-        : '',
-
-      endDate: item.endDate
-        ? moment(item.endDate).format('YYYY-MM-DD')
-        : '',
-
-      reason: item.reason
     });
   }
 
-  cancelEdit(): void {
+  editLeave(leave: LeaveRequestDto): void {
 
-    this.editingId = null;
+    if (leave.status !== 'Pending') {
 
-    this.form.reset();
-  }
+      abp.notify.warn(
+        'Only Pending requests can be edited'
+      );
 
-  delete(id: number): void {
-
-    if (!confirm('Delete this request?')) {
       return;
     }
 
-    this.leaveService
-      .delete(id)
+    const modalRef = this._modalService.show(
+      EditLeaveComponent,
+      {
+        class: 'modal-lg',
+        initialState: {
+          id: leave.id
+        }
+      }
+    );
+
+    modalRef.content?.onSave.subscribe(() => {
+
+      this.getAllLeaves();
+
+    });
+  }
+
+  delete(leave: LeaveRequestDto): void {
+
+    abp.message.confirm(
+      'Delete Leave Request?',
+      '',
+      (result: boolean) => {
+
+        if (result) {
+
+          this._leaveService
+            .delete(leave.id)
+            .subscribe(() => {
+
+              abp.notify.success(
+                'Deleted Successfully'
+              );
+
+              this.getAllLeaves();
+
+            });
+        }
+      }
+    );
+  }
+
+  approve(leave: LeaveRequestDto): void {
+
+    this._leaveService
+      .updateStatus(
+        leave.id,
+        {
+          status: 'Approved'
+        } as any
+      )
       .subscribe(() => {
 
-        abp.notify.success('Deleted Successfully');
+        abp.notify.success(
+          'Leave Approved'
+        );
 
-        this.getAll();
+        this.getAllLeaves();
 
       });
   }
 
-  approve(id: number): void {
+  reject(leave: LeaveRequestDto): void {
 
-    const dto = new UpdateStatusDto();
-
-    dto.status = 'Approved';
-
-    this.leaveService
-      .updateStatus(id, dto)
+    this._leaveService
+      .updateStatus(
+        leave.id,
+        {
+          status: 'Rejected'
+        } as any
+      )
       .subscribe(() => {
 
-        abp.notify.success('Leave Approved');
+        abp.notify.success(
+          'Leave Rejected'
+        );
 
-        this.getAll();
-
-      });
-  }
-
-  reject(id: number): void {
-
-    const dto = new UpdateStatusDto();
-
-    dto.status = 'Rejected';
-
-    this.leaveService
-      .updateStatus(id, dto)
-      .subscribe(() => {
-
-        abp.notify.success('Leave Rejected');
-
-        this.getAll();
+        this.getAllLeaves();
 
       });
-  }
-
-  getBadgeClass(status: string): string {
-
-    switch (status) {
-
-      case 'Approved':
-        return 'bg-success';
-
-      case 'Rejected':
-        return 'bg-danger';
-
-      default:
-        return 'bg-warning';
-    }
   }
 }
